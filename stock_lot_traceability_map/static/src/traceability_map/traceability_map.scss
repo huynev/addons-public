@@ -1,0 +1,214 @@
+.o_lot_trace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: #fff;
+
+    .o_content {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .o_lt_search {
+        position: relative;
+        width: 300px;
+
+        .o_lt_search_icon {
+            position: absolute;
+            top: 50%;
+            left: 8px;
+            transform: translateY(-50%);
+            color: #6c757d;
+            z-index: 1;
+        }
+        input {
+            padding-left: 26px;
+        }
+        &.o_lt_search_lg {
+            width: 100%;
+        }
+    }
+    .o_lt_empty {
+        max-width: 460px;
+        margin: 4rem auto;
+        text-align: center;
+    }
+    .o_lt_infobar {
+        padding: 0.4rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 13px;
+    }
+
+    .o_lot_trace_canvas {
+        flex: 1 1 auto;
+        overflow: auto;
+        background-color: #f8f9fa;
+    }
+    .o_lot_trace_stage {
+        position: relative;
+    }
+    .o_lot_trace_inner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+    }
+    .o_lot_trace_edges {
+        position: absolute;
+        top: 0;
+        left: 0;
+        overflow: visible;
+        pointer-events: none;
+    }
+    .o_lt_edge {
+        fill: none;
+        stroke: #8a8a8a;
+        stroke-width: 1.2;
+    }
+    .o_lt_header {
+        position: absolute;
+        top: 24px;
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .o_lt_node {
+        position: absolute;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 1px solid #c9c9c9;
+        border-radius: 8px;
+        background-color: #fff;
+        cursor: pointer;
+        transition: box-shadow 0.2s, background-color 0.4s;
+
+        &:hover {
+            box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.15);
+        }
+        .o_lt_title {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .o_lt_sub,
+        .o_lt_note {
+            font-size: 12px;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+    .o_lt_lot {
+        background-color: #eeedfe;
+        border-color: #534ab7;
+        padding-right: 22px;
+
+        .o_lt_title {
+            color: #3c3489;
+        }
+        .o_lt_sub,
+        .o_lt_note {
+            color: #534ab7;
+        }
+    }
+    .o_lt_partner {
+        background-color: #f1f3f5;
+    }
+    .o_lt_cancelled {
+        background-color: #fcebeb;
+        border-color: #e24b4a;
+
+        .o_lt_note {
+            color: #a32d2d;
+        }
+    }
+    .o_lt_return {
+        background-color: #faeeda;
+        border-color: #ba7517;
+
+        .o_lt_title {
+            color: #633806;
+        }
+        .o_lt_sub,
+        .o_lt_note {
+            color: #854f0b;
+        }
+    }
+    .o_lt_expandable {
+        border-style: dashed;
+        border-width: 1.5px;
+    }
+    .o_lt_expanded {
+        border-style: solid;
+    }
+    .o_lt_flash {
+        background-color: #faeeda !important;
+    }
+    .o_lt_center {
+        border-width: 2px;
+        padding-right: 10px;
+        text-align: center;
+
+        .o_lt_divider {
+            margin: 8px 0;
+            border-top: 1px solid rgba(83, 74, 183, 0.3);
+        }
+        .o_lt_qty {
+            font-size: 13px;
+            color: #3c3489;
+            line-height: 1.6;
+        }
+        .o_lt_ok {
+            color: #3b6d11;
+            font-weight: 600;
+        }
+        .o_lt_bad {
+            color: #a32d2d;
+            font-weight: 600;
+        }
+    }
+    .o_lt_open {
+        position: absolute;
+        top: 7px;
+        right: 8px;
+        font-size: 11px;
+        color: #534ab7;
+    }
+    .o_lt_expand {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 1px solid #534ab7;
+        border-radius: 50%;
+        background-color: #fff;
+        color: #534ab7;
+        font-size: 11px;
+        line-height: 20px;
+
+        &.o_lt_dir_down {
+            right: -12px;
+        }
+        &.o_lt_dir_up {
+            left: -12px;
+        }
+    }
+}
+
+@media print {
+    .o_main_navbar,
+    .o_control_panel,
+    .o_lot_trace .o_lt_infobar {
+        display: none !important;
+    }
+    .o_lot_trace .o_content,
+    .o_lot_trace .o_lot_trace_canvas {
+        overflow: visible;
+        background-color: #fff;
+    }
+}

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_lot_traceability_map.Map">
+        <div class="o_action o_lot_trace">
+            <Layout display="{ controlPanel: {} }">
+                <t t-set-slot="layout-buttons">
+                    <div class="d-flex align-items-center gap-1">
+                        <button t-if="state.history.length" type="button" class="btn btn-secondary"
+                                t-on-click="onBack">
+                            <i class="fa fa-arrow-left me-1"/>Quay lại
+                        </button>
+                        <button type="button" class="btn btn-secondary" title="Tải lại"
+                                t-on-click="() => this.load()">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" title="Thu nhỏ"
+                                    t-on-click="() => this.zoom(-0.1)">
+                                <i class="fa fa-search-minus"/>
+                            </button>
+                            <button type="button" class="btn btn-secondary" title="Phóng to"
+                                    t-on-click="() => this.zoom(0.1)">
+                                <i class="fa fa-search-plus"/>
+                            </button>
+                        </div>
+                    </div>
+                </t>
+                <t t-set-slot="layout-actions">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div class="o_lt_search">
+                            <i class="fa fa-search o_lt_search_icon"/>
+                            <AutoComplete value="''" placeholder="'Nhập số lô…'"
+                                          sources="lotSources" onSelect.bind="onLotSelect" autoSelect="true"/>
+                        </div>
+                        <div class="form-check form-switch d-flex align-items-center gap-2 mb-0 ms-auto">
+                            <input type="checkbox" class="form-check-input" id="o_lt_show_internal"
+                                   t-att-checked="state.showInternal" t-on-change="onToggleInternal"/>
+                            <label class="form-check-label" for="o_lt_show_internal">Hiện chuyển nội bộ</label>
+                        </div>
+                    </div>
+                </t>
+
+                <div t-if="state.history.length or state.trail.length" class="o_lt_infobar">
+                    <t t-foreach="state.history" t-as="item" t-key="item_index">
+                        <a href="#" t-on-click.prevent="() => this.onHistoryClick(item_index)" t-esc="item.name"/>
+                        <span class="mx-1 text-muted">›</span>
+                    </t>
+                    <strong t-if="state.history.length and state.summary" t-esc="state.summary.lot_name"/>
+                    <t t-if="state.trail.length">
+                        <span t-att-class="state.history.length ? 'ms-3 text-muted' : 'text-muted'">Đang mở rộng:</span>
+                        <t t-foreach="state.trail" t-as="t" t-key="t.id">
+                            <span class="mx-1 text-muted">›</span>
+                            <span t-esc="t.title"/>
+                        </t>
+                    </t>
+                </div>
+
+                <div t-if="!state.lotId" class="o_lt_empty">
+                    <i class="fa fa-sitemap fa-3x text-muted mb-3"/>
+                    <h4>Xem sơ đồ truy xuất của một lô</h4>
+                    <p class="text-muted">Nhập số lô để xem lô đó từ đâu vào, đi đâu và sản xuất thành gì.</p>
+                    <div class="o_lt_search o_lt_search_lg mx-auto">
+                        <i class="fa fa-search o_lt_search_icon"/>
+                        <AutoComplete value="''" placeholder="'Nhập số lô…'"
+                                      sources="lotSources" onSelect.bind="onLotSelect" autoSelect="true"/>
+                    </div>
+                </div>
+                <div t-elif="state.loading and !state.summary" class="p-4 text-muted">Đang tải…</div>
+
+                <div t-else="" class="o_lot_trace_canvas">
+                    <t t-set="L" t-value="layout"/>
+                    <div class="o_lot_trace_stage" t-att-style="'width:' + (L.width * state.zoom) + 'px;height:' + (L.height * state.zoom) + 'px'">
+                        <div class="o_lot_trace_inner" t-att-style="'transform:scale(' + state.zoom + ');width:' + L.width + 'px;height:' + L.height + 'px'">
+                            <svg class="o_lot_trace_edges" t-att-width="L.width" t-att-height="L.height">
+                                <defs>
+                                    <marker id="o_lt_arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                        <path d="M2 1L8 5L2 9" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </marker>
+                                </defs>
+                                <t t-foreach="L.edges" t-as="e" t-key="e.id">
+                                    <path class="o_lt_edge" t-att-d="e.d" marker-end="url(#o_lt_arrow)"/>
+                                </t>
+                            </svg>
+
+                            <t t-foreach="L.headers" t-as="h" t-key="h.key">
+                                <div class="o_lt_header" t-att-style="'left:' + h.x + 'px;width:' + L.nodeW + 'px'" t-esc="h.label"/>
+                            </t>
+
+                            <t t-foreach="L.nodes" t-as="n" t-key="n.id">
+                                <div t-att-data-node-id="n.id" t-att-class="nodeClass(n)"
+                                     t-att-style="'left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px'"
+                                     t-att-title="n.title + (n.subtitle ? '\n' + n.subtitle : '') + (n.note ? '\n' + n.note : '')"
+                                     t-on-click="() => this.onNodeClick(n)">
+                                    <a t-if="n.kind === 'lot' and !n.center" href="#" class="o_lt_open fa fa-external-link"
+                                       title="Mở form lô" t-on-click.prevent.stop="() => this.openRecord(n)"/>
+                                    <div class="o_lt_title" t-esc="n.title"/>
+                                    <div class="o_lt_sub" t-esc="n.subtitle"/>
+                                    <div t-if="n.note" class="o_lt_note" t-esc="n.note"/>
+                                    <t t-if="n.center and state.summary">
+                                        <div class="o_lt_divider"/>
+                                        <div class="o_lt_qty">Nhập <t t-esc="state.summary.qty_in"/></div>
+                                        <div class="o_lt_qty">Xuất <t t-esc="state.summary.qty_out"/></div>
+                                        <div t-if="state.summary.qty_returned" class="o_lt_note">(đã trừ trả lại từ SX <t t-esc="state.summary.qty_returned"/>)</div>
+                                        <div class="o_lt_qty">Tồn <t t-esc="state.summary.on_hand"/></div>
+                                        <div class="o_lt_divider"/>
+                                        <div t-if="state.summary.balanced" class="o_lt_ok"><i class="fa fa-check-circle me-1"/>Cân đối: khớp</div>
+                                        <div t-else="" class="o_lt_bad"><i class="fa fa-exclamation-triangle me-1"/>Lệch <t t-esc="state.summary.diff"/></div>
+                                    </t>
+                                    <button t-if="n.expandable and !n.center"
+                                            t-att-class="'o_lt_expand o_lt_dir_' + n.expandable"
+                                            t-att-title="state.expanded[n.id] ? 'Thu gọn' : 'Mở rộng 1 cấp'"
+                                            t-on-click.stop="() => this.onToggleExpand(n)">
+                                        <i t-att-class="state.expanded[n.id] ? 'fa fa-minus' : 'fa fa-plus'"/>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </Layout>
+        </div>
+    </t>
+</templates>

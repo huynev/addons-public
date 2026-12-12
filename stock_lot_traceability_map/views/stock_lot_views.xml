@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_production_lot_form_traceability_map" model="ir.ui.view">
+        <field name="name">stock.lot.form.traceability.map</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_traceability_map" type="object"
+                        class="oe_stat_button" icon="fa-sitemap">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Sơ đồ</span>
+                        <span class="o_stat_text">truy xuất</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_lot_traceability_map" model="ir.actions.server">
+        <field name="name">Sơ đồ truy xuất</field>
+        <field name="model_id" ref="stock.model_stock_lot"/>
+        <field name="binding_model_id" ref="stock.model_stock_lot"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records[:1].action_open_traceability_map()</field>
+    </record>
+
+    <record id="action_lot_traceability_map" model="ir.actions.client">
+        <field name="name">Sơ đồ truy xuất lô</field>
+        <field name="tag">stock_lot_traceability_map</field>
+    </record>
+
+    <menuitem id="menu_lot_traceability_map"
+              name="Sơ đồ truy xuất lô"
+              parent="stock.menu_warehouse_report"
+              action="action_lot_traceability_map"
+              groups="stock.group_production_lot"
+              sequence="160"/>
+</odoo>
